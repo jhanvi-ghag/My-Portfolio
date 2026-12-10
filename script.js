@@ -1,385 +1,442 @@
 
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import * as THREE from "three";
 import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js";
 
-// JHANVI GHAG | PREMIUM INTERACTIVE 3D PORTFOLIO
+/* =========================================
+   JHANVI GHAG — INTERACTIVE 3D PORTFOLIO
+========================================= */
 
-console.log("Welcome to Jhanvi Ghag's Portfolio!");
-
-// Footer year
-const year = document.querySelector("#current-year");
-if (year) year.textContent = new Date().getFullYear();
-
-// Mobile navigation
-const menuToggle = document.querySelector(".menu-toggle");
-const siteNav = document.querySelector(".site-nav");
-
-if (menuToggle && siteNav) {
-  menuToggle.addEventListener("click", () => {
-    const open = siteNav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-  });
-
-  siteNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      siteNav.classList.remove("open");
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation");
-    });
-  });
-}
-
-// Scroll reveal
-const revealTargets = document.querySelectorAll(
-  ".section-heading, .about-layout, .education-card, .skill-card, .project-card, .journey-layout, .contact-section"
-);
-
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        obs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  revealTargets.forEach(element => {
-    element.classList.add("reveal");
-    observer.observe(element);
-  });
-} else {
-  revealTargets.forEach(element => element.classList.add("visible"));
-}
-
-// THREE.JS SCENE
-const canvas = document.querySelector("#three-canvas");
+const canvas = document.getElementById("three-canvas");
 
 if (canvas) {
-  try {
-    const scene = new THREE.Scene();
+    try {
+        // SCENE
+        const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.set(0, 0, 8);
+        const camera = new THREE.PerspectiveCamera(
+            45,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            100
+        );
 
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: "high-performance"
-    });
+        camera.position.set(0, 0, 9);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+        // RENDERER
+        const renderer = new THREE.WebGLRenderer({
+            canvas,
+            alpha: true,
+            antialias: true
+        });
 
-    // Environment reflections for realistic metallic surfaces
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const environment = new RoomEnvironment();
-    const environmentTexture = pmrem.fromScene(environment).texture;
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
 
-    scene.environment = environmentTexture;
-    environment.dispose();
-    pmrem.dispose();
+        // REFLECTION ENVIRONMENT
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const roomEnvironment = new RoomEnvironment();
+        const environmentTexture =
+            pmremGenerator.fromScene(roomEnvironment).texture;
 
-    // Lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+        scene.environment = environmentTexture;
 
-    const pinkLight = new THREE.PointLight(0xf1b5c9, 65, 18);
-    pinkLight.position.set(-3, 3, 4);
-    scene.add(pinkLight);
+        roomEnvironment.dispose();
+        pmremGenerator.dispose();
 
-    const pearlLight = new THREE.PointLight(0xffffff, 55, 16);
-    pearlLight.position.set(3, -2, 4);
-    scene.add(pearlLight);
+        // LIGHTING
+        const ambientLight = new THREE.AmbientLight(0xffffff, 1.7);
+        scene.add(ambientLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffffff, 3);
-    rimLight.position.set(2, 4, 5);
-    scene.add(rimLight);
+        const pinkLight = new THREE.PointLight(0xf0c8d8, 45, 15);
+        pinkLight.position.set(3, 4, 5);
+        scene.add(pinkLight);
 
-    // Main 3D sculpture group
-    const sculpture = new THREE.Group();
-    scene.add(sculpture);
+        const silverLight = new THREE.PointLight(0xffffff, 35, 15);
+        silverLight.position.set(-4, -2, 4);
+        scene.add(silverLight);
 
-    // Glass sphere
-    const glassMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xf5dce6,
-      metalness: 0.05,
-      roughness: 0.06,
-      transmission: 0.95,
-      thickness: 1.4,
-      ior: 1.45,
-      clearcoat: 1,
-      clearcoatRoughness: 0.04,
-      envMapIntensity: 1.5
-    });
+        // MAIN 3D GROUP
+        const world = new THREE.Group();
+        scene.add(world);
 
-    const glassSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(1.08, 72, 72),
-      glassMaterial
-    );
-    glassSphere.position.set(0.2, 0.1, 0);
-    sculpture.add(glassSphere);
+        const sculpture = new THREE.Group();
+        world.add(sculpture);
 
-    // Chrome torus knot
-    const chromeMaterial = new THREE.MeshStandardMaterial({
-      color: 0xe9e3e7,
-      metalness: 1,
-      roughness: 0.13,
-      envMapIntensity: 1.8
-    });
+        // MATERIALS
+        const chromeMaterial = new THREE.MeshStandardMaterial({
+            color: 0xe8dfe4,
+            metalness: 0.92,
+            roughness: 0.16,
+            envMapIntensity: 1.8
+        });
 
-    const chromeKnot = new THREE.Mesh(
-      new THREE.TorusKnotGeometry(0.72, 0.2, 220, 32, 2, 3),
-      chromeMaterial
-    );
-    chromeKnot.position.set(0.2, 0.1, 0.35);
-    sculpture.add(chromeKnot);
+        const pearlMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0xf4dce5,
+            metalness: 0.25,
+            roughness: 0.12,
+            transmission: 0.35,
+            thickness: 1.2,
+            transparent: true,
+            opacity: 0.9,
+            envMapIntensity: 1.5
+        });
 
-    // Metallic orbital rings
-    const ringMaterial = new THREE.MeshStandardMaterial({
-      color: 0xc995a9,
-      metalness: 1,
-      roughness: 0.18,
-      envMapIntensity: 1.6
-    });
+        const glassMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            metalness: 0.15,
+            roughness: 0.08,
+            transmission: 0.6,
+            thickness: 1.5,
+            transparent: true,
+            opacity: 0.85,
+            envMapIntensity: 1.8
+        });
 
-    const ringOne = new THREE.Mesh(
-      new THREE.TorusGeometry(1.65, 0.018, 16, 180),
-      ringMaterial
-    );
-    ringOne.position.set(0.2, 0.1, -0.15);
-    ringOne.rotation.set(1.05, 0.35, 0.3);
-    sculpture.add(ringOne);
+        // CENTRAL CHROME SCULPTURE
+        const knotGeometry = new THREE.TorusKnotGeometry(
+            0.9,
+            0.22,
+            160,
+            24,
+            2,
+            3
+        );
 
-    const ringTwo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.9, 0.012, 16, 180),
-      ringMaterial
-    );
-    ringTwo.position.set(0.2, 0.1, -0.25);
-    ringTwo.rotation.set(0.45, 1.1, 0.8);
-    sculpture.add(ringTwo);
+        const centralKnot = new THREE.Mesh(
+            knotGeometry,
+            chromeMaterial
+        );
 
-    const ringThree = new THREE.Mesh(
-      new THREE.TorusGeometry(1.45, 0.009, 12, 160),
-      chromeMaterial
-    );
-    ringThree.position.set(0.2, 0.1, 0.1);
-    ringThree.rotation.set(1.5, 0.3, 0.2);
-    sculpture.add(ringThree);
+        centralKnot.scale.set(1.1, 1.1, 1.1);
+        sculpture.add(centralKnot);
 
-    // Floating pearl objects
-    const pearlMaterial = new THREE.MeshPhysicalMaterial({
-      color: 0xfff6f8,
-      metalness: 0.12,
-      roughness: 0.1,
-      clearcoat: 1,
-      clearcoatRoughness: 0.05
-    });
+        // ORBITAL RINGS
+        const ringOne = new THREE.Mesh(
+            new THREE.TorusGeometry(1.55, 0.018, 12, 150),
+            chromeMaterial
+        );
 
-    const pearlPositions = [
-      [-1.8, 1.1, 0.5, 0.18],
-      [1.9, 1.25, 0.2, 0.13],
-      [2, -0.9, 0.7, 0.21],
-      [-1.65, -1.2, 0.4, 0.12],
-      [0.1, 1.9, -0.5, 0.1],
-      [-2.1, 0.1, -0.3, 0.09],
-      [1.1, -1.75, -0.2, 0.11]
-    ];
+        ringOne.rotation.set(0.9, 0.3, 0.4);
+        sculpture.add(ringOne);
 
-    const pearls = [];
+        const ringTwo = new THREE.Mesh(
+            new THREE.TorusGeometry(1.9, 0.012, 12, 150),
+            new THREE.MeshStandardMaterial({
+                color: 0xd6aabd,
+                metalness: 0.75,
+                roughness: 0.22
+            })
+        );
 
-    pearlPositions.forEach(([x, y, z, size], index) => {
-      const pearl = new THREE.Mesh(
-        new THREE.SphereGeometry(size, 32, 32),
-        pearlMaterial
-      );
+        ringTwo.rotation.set(1.2, 0.8, 0.2);
+        sculpture.add(ringTwo);
 
-      pearl.position.set(x, y, z);
-      pearl.userData.baseY = y;
-      pearl.userData.offset = index * 0.9;
+        // GLASS SPHERE
+        const glassSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(0.42, 48, 48),
+            glassMaterial
+        );
 
-      sculpture.add(pearl);
-      pearls.push(pearl);
-    });
+        glassSphere.position.set(1.5, 0.8, 0.2);
+        sculpture.add(glassSphere);
 
-    // Floating metallic cubes
-    const cubeMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd8aaba,
-      metalness: 0.9,
-      roughness: 0.18
-    });
+        // PEARL OBJECT
+        const pearl = new THREE.Mesh(
+            new THREE.SphereGeometry(0.27, 48, 48),
+            pearlMaterial
+        );
 
-    const cubes = [];
+        pearl.position.set(-1.4, -0.9, 0.5);
+        sculpture.add(pearl);
 
-    [
-      [-1.7, 1.8, -0.6],
-      [1.8, -1.6, -0.5],
-      [2.15, 0.3, -0.4]
-    ].forEach((position, index) => {
-      const cube = new THREE.Mesh(
-        new THREE.BoxGeometry(0.14, 0.14, 0.14),
-        cubeMaterial
-      );
+        // FLOATING GEOMETRIC OBJECTS
+        const floatingObjects = [];
 
-      cube.position.set(...position);
-      cube.userData.speed = 0.005 + index * 0.002;
+        const geometries = [
+            new THREE.IcosahedronGeometry(0.28, 1),
+            new THREE.OctahedronGeometry(0.3),
+            new THREE.BoxGeometry(0.35, 0.35, 0.35)
+        ];
 
-      sculpture.add(cube);
-      cubes.push(cube);
-    });
+        for (let i = 0; i < 9; i++) {
+            const material = i % 2 === 0
+                ? chromeMaterial
+                : pearlMaterial;
 
-    // Small background particles
-    const starPositions = [];
+            const mesh = new THREE.Mesh(
+                geometries[i % geometries.length],
+                material
+            );
 
-    for (let i = 0; i < 140; i++) {
-      starPositions.push(
-        (Math.random() - 0.5) * 6,
-        (Math.random() - 0.5) * 5,
-        (Math.random() - 0.5) * 3 - 1
-      );
+            mesh.position.set(
+                (Math.random() - 0.5) * 4,
+                (Math.random() - 0.5) * 4,
+                (Math.random() - 0.5) * 2
+            );
+
+            mesh.scale.setScalar(0.55 + Math.random() * 0.6);
+
+            sculpture.add(mesh);
+            floatingObjects.push({
+                mesh,
+                speed: 0.3 + Math.random() * 0.5,
+                offset: Math.random() * Math.PI * 2
+            });
+        }
+
+        // SUBTLE PARTICLE FIELD
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 180;
+        const positions = new Float32Array(starCount * 3);
+
+        for (let i = 0; i < starCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 14;
+            positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
+            positions[i * 3 + 2] = -2 - Math.random() * 5;
+        }
+
+        starGeometry.setAttribute(
+            "position",
+            new THREE.BufferAttribute(positions, 3)
+        );
+
+        const starMaterial = new THREE.PointsMaterial({
+            color: 0xcba7b6,
+            size: 0.025,
+            transparent: true,
+            opacity: 0.65,
+            sizeAttenuation: true
+        });
+
+        const stars = new THREE.Points(
+            starGeometry,
+            starMaterial
+        );
+
+        scene.add(stars);
+
+        // MOUSE MOVEMENT
+        const pointer = {
+            x: 0,
+            y: 0
+        };
+
+        const targetPointer = {
+            x: 0,
+            y: 0
+        };
+
+        window.addEventListener("pointermove", (event) => {
+            targetPointer.x =
+                (event.clientX / window.innerWidth - 0.5) * 2;
+
+            targetPointer.y =
+                -(event.clientY / window.innerHeight - 0.5) * 2;
+        }, { passive: true });
+
+        // SCROLL POSITION
+        let scrollProgress = 0;
+
+        function updateScroll() {
+            const maxScroll =
+                document.documentElement.scrollHeight -
+                window.innerHeight;
+
+            scrollProgress = maxScroll > 0
+                ? window.scrollY / maxScroll
+                : 0;
+        }
+
+        window.addEventListener("scroll", updateScroll, {
+            passive: true
+        });
+
+        updateScroll();
+
+        // REDUCED MOTION SUPPORT
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        // ANIMATION
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsed = clock.getElapsedTime();
+
+            pointer.x += (targetPointer.x - pointer.x) * 0.035;
+            pointer.y += (targetPointer.y - pointer.y) * 0.035;
+
+            if (!reducedMotion) {
+                centralKnot.rotation.x = elapsed * 0.12;
+                centralKnot.rotation.y = elapsed * 0.18;
+
+                ringOne.rotation.z = elapsed * 0.12;
+                ringTwo.rotation.y = -elapsed * 0.1;
+
+                glassSphere.position.y =
+                    0.8 + Math.sin(elapsed * 0.8) * 0.12;
+
+                pearl.position.y =
+                    -0.9 + Math.cos(elapsed * 0.7) * 0.13;
+
+                floatingObjects.forEach((item) => {
+                    item.mesh.rotation.x += 0.003 * item.speed;
+                    item.mesh.rotation.y += 0.004 * item.speed;
+
+                    item.mesh.position.y +=
+                        Math.sin(elapsed * item.speed + item.offset) * 0.0015;
+                });
+
+                stars.rotation.z = elapsed * 0.008;
+
+                // The sculpture moves gently as visitors scroll.
+                sculpture.rotation.y = pointer.x * 0.12 + elapsed * 0.025;
+                sculpture.rotation.x = pointer.y * 0.08;
+
+                const sectionMovement =
+                    Math.sin(scrollProgress * Math.PI * 4) * 0.45;
+
+                world.position.x =
+                    2.2 + sectionMovement + pointer.x * 0.18;
+
+                world.position.y =
+                    pointer.y * 0.16;
+
+                world.rotation.z = scrollProgress * 0.3;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // RESPONSIVE CANVAS
+        function resizeScene() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(
+                Math.min(window.devicePixelRatio, 1.6)
+            );
+
+            if (window.innerWidth < 600) {
+                world.scale.setScalar(0.72);
+                world.position.x = 1.8;
+            } else {
+                world.scale.setScalar(1);
+            }
+        }
+
+        window.addEventListener("resize", resizeScene);
+        resizeScene();
+
+    } catch (error) {
+        console.error("3D scene could not be loaded:", error);
+
+        const message = document.createElement("p");
+        message.className = "scene-error";
+        message.textContent = "3D experience is currently unavailable.";
+        canvas.insertAdjacentElement("afterend", message);
     }
-
-    const starGeometry = new THREE.BufferGeometry();
-    starGeometry.setAttribute(
-      "position",
-      new THREE.Float32BufferAttribute(starPositions, 3)
-    );
-
-    const stars = new THREE.Points(
-      starGeometry,
-      new THREE.PointsMaterial({
-        color: 0xc58da2,
-        size: 0.025,
-        transparent: true,
-        opacity: 0.7
-      })
-    );
-    scene.add(stars);
-
-    // Mouse interaction
-    const pointer = { x: 0, y: 0 };
-    const target = { x: 0, y: 0 };
-
-    const canHover = window.matchMedia(
-      "(hover: hover) and (pointer: fine)"
-    ).matches;
-
-    if (canHover) {
-      canvas.addEventListener("pointermove", event => {
-        const bounds = canvas.getBoundingClientRect();
-        pointer.x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-        pointer.y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-      });
-
-      canvas.addEventListener("pointerleave", () => {
-        pointer.x = 0;
-        pointer.y = 0;
-      });
-    }
-
-    // Responsive resizing
-    function resizeScene() {
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
-
-      if (!width || !height) return;
-
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-      renderer.setSize(width, height, false);
-    }
-
-    const resizeObserver = new ResizeObserver(resizeScene);
-    resizeObserver.observe(canvas);
-    window.addEventListener("resize", resizeScene);
-    resizeScene();
-
-    // Animation
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const clock = new THREE.Clock();
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      const elapsed = clock.getElapsedTime();
-      const motion = reducedMotion ? 0 : 1;
-
-      target.x += (pointer.y * 0.16 - target.x) * 0.04;
-      target.y += (pointer.x * 0.2 - target.y) * 0.04;
-
-      sculpture.rotation.x = target.x + Math.sin(elapsed * 0.35) * 0.025 * motion;
-      sculpture.rotation.y = target.y + elapsed * 0.075 * motion;
-
-      glassSphere.rotation.y = elapsed * 0.12 * motion;
-      chromeKnot.rotation.x = elapsed * 0.12 * motion;
-      chromeKnot.rotation.y = elapsed * 0.18 * motion;
-
-      ringOne.rotation.z = elapsed * 0.09 * motion;
-      ringTwo.rotation.x = 0.45 + elapsed * 0.07 * motion;
-      ringThree.rotation.y = elapsed * 0.1 * motion;
-
-      pearls.forEach(pearl => {
-        pearl.position.y =
-          pearl.userData.baseY +
-          Math.sin(elapsed * 0.8 + pearl.userData.offset) * 0.09 * motion;
-      });
-
-      cubes.forEach(cube => {
-        cube.rotation.x += cube.userData.speed * motion;
-        cube.rotation.y += cube.userData.speed * 1.4 * motion;
-      });
-
-      stars.rotation.y = elapsed * 0.012 * motion;
-
-      renderer.render(scene, camera);
-    }
-
-    animate();
-
-    // Cleanup if the page is unloaded
-    window.addEventListener("pagehide", () => {
-      resizeObserver.disconnect();
-      renderer.dispose();
-      environmentTexture.dispose();
-      starGeometry.dispose();
-      starMaterial.dispose();
-    }, { once: true });
-
-  } catch (error) {
-    console.error("3D scene could not start:", error);
-    canvas.insertAdjacentHTML(
-      "afterend",
-      '<p class="scene-error">The 3D experience could not load. Please refresh the page.</p>'
-    );
-  }
 }
 
-// Interactive project and education card tilt
-const canTilt = window.matchMedia(
-  "(hover: hover) and (pointer: fine)"
-).matches;
+/* =========================================
+   SCROLL REVEAL ANIMATIONS
+========================================= */
 
-if (canTilt) {
-  document.querySelectorAll(".tilt-card").forEach(card => {
-    card.addEventListener("pointermove", event => {
-      const bounds = card.getBoundingClientRect();
-      const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+const revealElements = document.querySelectorAll(".reveal");
 
-      card.style.transform =
-        `perspective(900px) rotateX(${-y * 3}deg) rotateY(${x * 3}deg) translateY(-3px)`;
+if ("IntersectionObserver" in window) {
+    const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("visible");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            threshold: 0.12
+        }
+    );
+
+    revealElements.forEach((element) => {
+        revealObserver.observe(element);
     });
-
-    card.addEventListener("pointerleave", () => {
-      card.style.transform = "";
+} else {
+    revealElements.forEach((element) => {
+        element.classList.add("visible");
     });
-  });
 }
 
-console.log("Portfolio website loaded successfully!");
+/* =========================================
+   MOBILE NAVIGATION
+========================================= */
+
+const menuToggle = document.getElementById("menu-toggle");
+const navbar = document.getElementById("navbar");
+
+if (menuToggle && navbar) {
+    menuToggle.addEventListener("click", () => {
+        navbar.classList.toggle("active");
+    });
+
+    navbar.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => {
+            navbar.classList.remove("active");
+        });
+    });
+}
+
+/* =========================================
+   INTERACTIVE 3D CARD TILT
+========================================= */
+
+const tiltCards = document.querySelectorAll(".tilt-card");
+
+const supportsFinePointer =
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if (supportsFinePointer) {
+    tiltCards.forEach((card) => {
+        card.addEventListener("pointermove", (event) => {
+            const rect = card.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -3;
+            const rotateY = ((x - centerX) / centerX) * 3;
+
+            card.style.transform =
+                `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+        });
+
+        card.addEventListener("pointerleave", () => {
+            card.style.transform = "";
+        });
+    });
+}
+
+/* =========================================
+   FOOTER YEAR
+========================================= */
+
+const yearElement = document.getElementById("current-year");
+
+if (yearElement) {
+    yearElement.textContent = new Date().getFullYear();
+}
+
+console.log("Jhanvi Ghag's 3D portfolio loaded successfully.");
