@@ -7,7 +7,6 @@ console.log("Welcome to Jhanvi Ghag's Portfolio!");
 
 // Footer year
 const year = document.querySelector("#current-year");
-
 if (year) {
   year.textContent = new Date().getFullYear();
 }
@@ -19,7 +18,6 @@ const siteNav = document.querySelector(".site-nav");
 if (menuToggle && siteNav) {
   menuToggle.addEventListener("click", () => {
     const isOpen = siteNav.classList.toggle("open");
-
     menuToggle.setAttribute("aria-expanded", String(isOpen));
     menuToggle.setAttribute(
       "aria-label",
@@ -59,7 +57,7 @@ if ("IntersectionObserver" in window) {
   revealTargets.forEach((element) => element.classList.add("visible"));
 }
 
-// Interactive 3D hero scene
+// INTERACTIVE 3D HERO SCENE
 const canvas = document.querySelector("#three-canvas");
 
 if (canvas) {
@@ -67,7 +65,7 @@ if (canvas) {
 
   const camera = new THREE.PerspectiveCamera(
     38,
-    canvas.clientWidth / canvas.clientHeight,
+    1,
     0.1,
     100
   );
@@ -81,14 +79,12 @@ if (canvas) {
   });
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
 
   // Lighting
-  const ambientLight = new THREE.AmbientLight(0xffffff, 1.8);
-  scene.add(ambientLight);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.8));
 
   const softPinkLight = new THREE.PointLight(0xf2b9cb, 85, 15);
   softPinkLight.position.set(-3, 3, 4);
@@ -102,13 +98,11 @@ if (canvas) {
   rimLight.position.set(2, 4, 5);
   scene.add(rimLight);
 
-  // Main sculpture group
+  // Main sculpture
   const sculpture = new THREE.Group();
   scene.add(sculpture);
 
-  // Main floating glass sphere
-  const glassGeometry = new THREE.SphereGeometry(1.05, 64, 64);
-
+  // Floating glass sphere
   const glassMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xf4dce5,
     metalness: 0.05,
@@ -122,31 +116,30 @@ if (canvas) {
     clearcoatRoughness: 0.05
   });
 
-  const glassSphere = new THREE.Mesh(glassGeometry, glassMaterial);
+  const glassSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(1.05, 64, 64),
+    glassMaterial
+  );
+
   glassSphere.position.set(0.35, 0.2, 0);
   sculpture.add(glassSphere);
 
-  // Metallic central torus knot
-  const knotGeometry = new THREE.TorusKnotGeometry(
-    0.67,
-    0.19,
-    180,
-    24,
-    2,
-    3
-  );
-
+  // Metallic 3D knot
   const chromeMaterial = new THREE.MeshStandardMaterial({
     color: 0xe8dce1,
     metalness: 0.88,
     roughness: 0.2
   });
 
-  const chromeKnot = new THREE.Mesh(knotGeometry, chromeMaterial);
+  const chromeKnot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(0.67, 0.19, 180, 24, 2, 3),
+    chromeMaterial
+  );
+
   chromeKnot.position.set(0.35, 0.2, 0.35);
   sculpture.add(chromeKnot);
 
-  // Fine floating orbital rings
+  // Orbital metallic rings
   const ringMaterial = new THREE.MeshStandardMaterial({
     color: 0xc99aa9,
     metalness: 0.8,
@@ -157,6 +150,7 @@ if (canvas) {
     new THREE.TorusGeometry(1.65, 0.012, 12, 160),
     ringMaterial
   );
+
   ringOne.position.set(0.35, 0.2, -0.2);
   ringOne.rotation.set(1.05, 0.35, 0.3);
   sculpture.add(ringOne);
@@ -165,11 +159,12 @@ if (canvas) {
     new THREE.TorusGeometry(1.85, 0.009, 12, 160),
     ringMaterial
   );
+
   ringTwo.position.set(0.35, 0.2, -0.3);
   ringTwo.rotation.set(0.45, 1.1, 0.8);
   sculpture.add(ringTwo);
 
-  // Pearl-like floating spheres
+  // Floating pearls
   const pearlMaterial = new THREE.MeshPhysicalMaterial({
     color: 0xfff5f7,
     metalness: 0.12,
@@ -204,7 +199,7 @@ if (canvas) {
     pearls.push(pearl);
   });
 
-  // Small decorative metallic cubes
+  // Floating metallic cubes
   const cubeMaterial = new THREE.MeshStandardMaterial({
     color: 0xd9b5c1,
     metalness: 0.75,
@@ -230,7 +225,7 @@ if (canvas) {
     cubes.push(cube);
   });
 
-  // Tiny background stars
+  // Background stars
   const starGeometry = new THREE.BufferGeometry();
   const starPositions = [];
 
@@ -257,7 +252,7 @@ if (canvas) {
   const stars = new THREE.Points(starGeometry, starMaterial);
   scene.add(stars);
 
-  // Mouse movement
+  // Mouse interaction
   const pointer = { x: 0, y: 0 };
   const targetRotation = { x: 0, y: 0 };
 
@@ -279,7 +274,7 @@ if (canvas) {
     });
   }
 
-  // Resize handling
+  // Responsive canvas
   function resizeScene() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -294,6 +289,7 @@ if (canvas) {
   }
 
   window.addEventListener("resize", resizeScene);
+  resizeScene();
 
   // Animation
   const reducedMotion = window.matchMedia(
@@ -315,6 +311,7 @@ if (canvas) {
     sculpture.rotation.y = targetRotation.y + elapsed * 0.075 * motion;
 
     glassSphere.rotation.y = elapsed * 0.12 * motion;
+
     chromeKnot.rotation.x = elapsed * 0.12 * motion;
     chromeKnot.rotation.y = elapsed * 0.18 * motion;
 
@@ -340,7 +337,7 @@ if (canvas) {
   animate();
 }
 
-// Subtle 3D card tilt on desktop
+// 3D card tilt
 const canTilt = window.matchMedia(
   "(hover: hover) and (pointer: fine)"
 ).matches;
